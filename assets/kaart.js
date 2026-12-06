@@ -1,7 +1,7 @@
-import { computeStats, MIN_CONTINENT_LOCS } from './stats.js?v=mwxf0195';
-import { loadData } from './load.js?v=mwxf0195';
-import { CONTINENTS } from './geo.js?v=mwxf0195';
-import { MAP } from './continents.js?v=mwxf0195';
+import { computeStats, MIN_CONTINENT_LOCS } from './stats.js?v=mxc555g4';
+import { loadData } from './load.js?v=mxc555g4';
+import { CONTINENTS } from './geo.js?v=mxc555g4';
+import { MAP } from './continents.js?v=mxc555g4';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,7 +110,7 @@ function renderList() {
 async function main() {
   ({ data } = await loadData());
   stats = computeStats(data);
-  colorOf = (p) => (p === FLAG_PLAYER ? FLAG_RED : `var(--s${(data.players.indexOf(p) % 10) + 1})`);
+  colorOf = (p) => (p === FLAG_PLAYER ? FLAG_RED : `var(--s${(data.players.indexOf(p) % 12) + 1})`);
   renderLegend(); renderMap(); renderList();
 }
 

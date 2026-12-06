@@ -1,6 +1,6 @@
-import { computeStats, ROUND_LABELS } from './stats.js?v=mwxf0195';
-import { loadData } from './load.js?v=mwxf0195';
-import { FORM_URL } from './config.js?v=mwxf0195';
+import { computeStats, ROUND_LABELS } from './stats.js?v=mxc555g4';
+import { loadData } from './load.js?v=mxc555g4';
+import { FORM_URL } from './config.js?v=mxc555g4';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -286,7 +286,7 @@ function bindTabs(id, set) {
 async function main() {
   ({ data, sheet } = await loadData());
   stats = computeStats(data);
-  colorOf = (p) => `var(--s${(data.players.indexOf(p) % 10) + 1})`;
+  colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   dayIndex = stats.days.length - 1;
   renderHeader(); renderKpis(); renderDay(); renderStandings(); renderTrend(); renderHeat(); renderLocations(); renderArchive();
   bindTabs('trend-tabs', (m) => { trendMode = m; renderTrend(); });

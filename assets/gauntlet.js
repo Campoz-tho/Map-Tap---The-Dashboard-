@@ -1,4 +1,4 @@
-import { loadData } from './load.js?v=mwxf0195';
+import { loadData } from './load.js?v=mxc555g4';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,7 +85,7 @@ function renderDay() {
 
 async function main() {
   ({ data } = await loadData());
-  colorOf = (p) => `var(--s${(data.players.indexOf(p) % 10) + 1})`;
+  colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   days = buildDays();
   dayIndex = days.length - 1;
   renderStandings();
