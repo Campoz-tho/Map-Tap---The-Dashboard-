@@ -1,6 +1,6 @@
-import { computeStats, ROUND_LABELS } from './stats.js?v=mxc5bg32';
-import { loadData } from './load.js?v=mxc5bg32';
-import { FORM_URL } from './config.js?v=mxc5bg32';
+import { computeStats, ROUND_LABELS } from './stats.js?v=mxc690vn';
+import { loadData } from './load.js?v=mxc690vn';
+import { FORM_URL } from './config.js?v=mxc690vn';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -217,6 +217,44 @@ function renderTrend() {
   }
 }
 
+// Voor de lol: Lenny DH tegen Lenny V, alleen hun eigen onderlinge duels.
+const LENNERTS = ['Lenny DH', 'Lenny V'];
+function renderLennert() {
+  const [A, B] = LENNERTS;
+  const games = stats.days
+    .map((d) => ({ date: d.date, a: d.results.find((r) => r.player === A)?.total ?? null, b: d.results.find((r) => r.player === B)?.total ?? null }))
+    .filter((g) => g.a != null || g.b != null);
+  if (!games.length) return;
+  $('#lennert-section').hidden = false;
+  const duels = games.filter((g) => g.a != null && g.b != null);
+  const winsA = duels.filter((g) => g.a > g.b).length;
+  const winsB = duels.filter((g) => g.b > g.a).length;
+  const draws = duels.length - winsA - winsB;
+  const avgOf = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
+  const avgA = avgOf(games.filter((g) => g.a != null).map((g) => g.a));
+  const avgB = avgOf(games.filter((g) => g.b != null).map((g) => g.b));
+  const leader = winsA === winsB ? 'Gelijkspel… voorlopig 🤝' : `${winsA > winsB ? A : B} is de echte Lennert 👑`;
+  $('#lennert').innerHTML = `
+    <div class="lennert-score">
+      <div><div class="ln">${esc(A)}</div><div class="lw">${winsA}</div></div>
+      <div class="lvs">VS<div class="small">${draws ? `${draws} gelijk` : '&nbsp;'}</div></div>
+      <div><div class="ln">${esc(B)}</div><div class="lw">${winsB}</div></div>
+    </div>
+    <div class="lennert-leader">${leader}</div>
+    <div class="table-wrap"><table class="lennert-table">
+      <thead><tr><th>Dag</th><th>${esc(A)}</th><th>${esc(B)}</th><th>Winnaar</th></tr></thead>
+      <tbody>${[...games].reverse().map((g, i) => {
+        const win = g.a == null || g.b == null ? '–' : g.a > g.b ? A : g.b > g.a ? B : 'Gelijk';
+        return `<tr style="--h:${(i * 47) % 360}">
+          <td>${shortDate(g.date)}</td>
+          <td class="${g.a != null && g.b != null && g.a > g.b ? 'lwin' : ''}">${g.a ?? '–'}</td>
+          <td class="${g.a != null && g.b != null && g.b > g.a ? 'lwin' : ''}">${g.b ?? '–'}</td>
+          <td><b>${esc(win)}</b></td></tr>`;
+      }).join('')}</tbody>
+      <tfoot><tr><td>Gemiddelde</td><td>${fmt(avgA, 1)}</td><td>${fmt(avgB, 1)}</td><td></td></tr></tfoot>
+    </table></div>`;
+}
+
 function renderLocations() {
   const el = $('#locations');
   const locs = [...stats.locations].sort((a, b) => a.avg - b.avg).slice(0, 5);
@@ -262,7 +300,7 @@ async function main() {
   stats = computeStats(data);
   colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   dayIndex = stats.days.length - 1;
-  renderHeader(); renderKpis(); renderDay(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
+  renderHeader(); renderKpis(); renderDay(); renderLennert(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
   bindTabs('trend-tabs', (m) => { trendMode = m; renderTrend(); });
   let w = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; renderTrend(); } });
