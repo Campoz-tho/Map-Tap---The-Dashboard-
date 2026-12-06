@@ -1,6 +1,6 @@
-import { computeStats, ROUND_LABELS } from './stats.js?v=mxc555g4';
-import { loadData } from './load.js?v=mxc555g4';
-import { FORM_URL } from './config.js?v=mxc555g4';
+import { computeStats, ROUND_LABELS } from './stats.js?v=mxc5bg32';
+import { loadData } from './load.js?v=mxc5bg32';
+import { FORM_URL } from './config.js?v=mxc5bg32';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -217,32 +217,6 @@ function renderTrend() {
   }
 }
 
-let heatMode = 'avg';
-function renderHeat() {
-  const el = $('#heat');
-  const rows = stats.table.filter((r) => r.played);
-  if (!rows.length) { el.innerHTML = '<div class="empty">Nog geen resultaten.</div>'; return; }
-  const val = (r, i) => (heatMode === 'avg' ? r.roundAvg[i] : r.lostAvg[i]);
-  const maxLost = Math.max(1, ...rows.flatMap((r) => r.lostAvg));
-  const t = (v) => (heatMode === 'avg' ? scoreT(v) : v / maxLost);
-  const cell = (v, tipText) => `<div class="c" style="${cellStyle(t(v))}" title="${esc(tipText)}">${fmt(v, heatMode === 'avg' ? 0 : 0)}</div>`;
-  const group = [0, 1, 2, 3, 4].map((i) => heatMode === 'avg'
-    ? stats.groupRoundAvg[i]
-    : rows.reduce((s, r) => s + r.lostAvg[i] * r.played, 0) / rows.reduce((s, r) => s + r.played, 0));
-  el.innerHTML = `
-    <div class="heat">
-      <div></div>${ROUND_LABELS.map((l) => `<div class="h">${l}</div>`).join('')}
-      ${rows.map((r) => `<div class="n"><i class="dot" style="background:${colorOf(r.player)}"></i><span>${esc(r.player)}</span></div>` +
-        [0, 1, 2, 3, 4].map((i) => cell(val(r, i), `${r.player} · ${ROUND_LABELS[i]}: ${heatMode === 'avg' ? 'gemiddeld ' + fmt(r.roundAvg[i], 1) : fmt(r.lostAvg[i], 1) + ' punten verloren per spel'}`)).join('')).join('')}
-      <div class="sep"></div>
-      <div class="n muted">Groep</div>${group.map((v, i) => cell(v, `Groep · ${ROUND_LABELS[i]}: ${fmt(v, 1)}`)).join('')}
-    </div>
-    <div class="scale">${heatMode === 'avg' ? 'lager' : 'minder verloren'} ${[1, 2, 3, 4, 5, 6, 7].map((s) => `<i style="background:var(--q${s})"></i>`).join('')} ${heatMode === 'avg' ? 'hoger' : 'meer verloren'}</div>
-    <div class="small muted" style="margin-top:6px">${heatMode === 'avg'
-      ? 'Gemiddelde ruwe score per ronde (max 100).'
-      : 'Gemiddeld aantal punten dat je per spel laat liggen, mét multiplier — hier zit de winst.'}</div>`;
-}
-
 function renderLocations() {
   const el = $('#locations');
   const locs = [...stats.locations].sort((a, b) => a.avg - b.avg).slice(0, 5);
@@ -288,9 +262,8 @@ async function main() {
   stats = computeStats(data);
   colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   dayIndex = stats.days.length - 1;
-  renderHeader(); renderKpis(); renderDay(); renderStandings(); renderTrend(); renderHeat(); renderLocations(); renderArchive();
+  renderHeader(); renderKpis(); renderDay(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
   bindTabs('trend-tabs', (m) => { trendMode = m; renderTrend(); });
-  bindTabs('heat-tabs', (m) => { heatMode = m; renderHeat(); });
   let w = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; renderTrend(); } });
 }
