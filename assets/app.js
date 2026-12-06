@@ -1,6 +1,6 @@
-import { computeStats, ROUND_LABELS } from './stats.js?v=mxc690vn';
-import { loadData } from './load.js?v=mxc690vn';
-import { FORM_URL } from './config.js?v=mxc690vn';
+import { computeStats, ROUND_LABELS } from './stats.js?v=mxc6ctpc';
+import { loadData } from './load.js?v=mxc6ctpc';
+import { FORM_URL } from './config.js?v=mxc6ctpc';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +27,18 @@ function renderHeader() {
   for (const s of sheet?.skipped ?? []) notes.push(`Niet meegeteld uit het formulier: ${s}`);
   $('#sheet-notes').innerHTML = notes.map((n) => `<div>⚠ ${esc(n)}</div>`).join('');
   $('#sheet-notes').hidden = !notes.length;
+}
+
+// Hall of Shame: de laagste score ooit, groot boven het klassement.
+function renderShame() {
+  const l = stats.lowest;
+  if (!l) return;
+  const el = $('#shame');
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="shame-label">🤡 Hall of Shame · laagste score ooit</div>
+    <div class="shame-value"><span class="shame-score">${fmt(l.total)}</span> <span class="shame-name">${esc(l.player)}</span></div>
+    <div class="shame-sub">${longDate(l.date)} · rondes ${l.rounds.join(' · ')}</div>`;
 }
 
 function renderKpis() {
@@ -224,8 +236,17 @@ function renderLennert() {
   const games = stats.days
     .map((d) => ({ date: d.date, a: d.results.find((r) => r.player === A)?.total ?? null, b: d.results.find((r) => r.player === B)?.total ?? null }))
     .filter((g) => g.a != null || g.b != null);
-  if (!games.length) return;
-  $('#lennert-section').hidden = false;
+  if (!games.length) {
+    $('#lennert').innerHTML = `
+      <div class="lennert-score">
+        <div><div class="ln">${esc(A)}</div><div class="lw">0</div></div>
+        <div class="lvs">VS<div class="small">&nbsp;</div></div>
+        <div><div class="ln">${esc(B)}</div><div class="lw">0</div></div>
+      </div>
+      <div class="lennert-leader lennert-question">Wie is de enige echte Lennert? 🤔</div>
+      <div class="small muted" style="text-align:center">De strijd begint zodra ze allebei een score invullen.</div>`;
+    return;
+  }
   const duels = games.filter((g) => g.a != null && g.b != null);
   const winsA = duels.filter((g) => g.a > g.b).length;
   const winsB = duels.filter((g) => g.b > g.a).length;
@@ -300,7 +321,7 @@ async function main() {
   stats = computeStats(data);
   colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   dayIndex = stats.days.length - 1;
-  renderHeader(); renderKpis(); renderDay(); renderLennert(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
+  renderHeader(); renderShame(); renderKpis(); renderDay(); renderLennert(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
   bindTabs('trend-tabs', (m) => { trendMode = m; renderTrend(); });
   let w = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; renderTrend(); } });
