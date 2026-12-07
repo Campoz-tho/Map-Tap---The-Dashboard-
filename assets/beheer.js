@@ -1,5 +1,5 @@
-import { parseChat, parseExport, parseMail, weightedTotal } from './parser.js?v=mxc6ctpc';
-import { ROUND_LABELS } from './stats.js?v=mxc6ctpc';
+import { parseChat, parseExport, parseMail, weightedTotal } from './parser.js?v=mxd0ke1x';
+import { ROUND_LABELS } from './stats.js?v=mxd0ke1x';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

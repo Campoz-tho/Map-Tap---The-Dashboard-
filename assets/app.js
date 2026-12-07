@@ -1,6 +1,6 @@
-import { computeStats, ROUND_LABELS } from './stats.js?v=mxc6ctpc';
-import { loadData } from './load.js?v=mxc6ctpc';
-import { FORM_URL } from './config.js?v=mxc6ctpc';
+import { computeStats, ROUND_LABELS } from './stats.js?v=mxd0ke1x';
+import { loadData } from './load.js?v=mxd0ke1x';
+import { FORM_URL } from './config.js?v=mxd0ke1x';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,6 +147,78 @@ function renderStandings() {
       <thead><tr>${head.map(([label, tip]) => `<th${tip ? ` title="${tip}"` : ''}>${label}</th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
+}
+
+// Weekklassement: maandag t.e.m. zondag, zelfde regels als het gewone klassement.
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function mondayOf(iso) {
+  const d = new Date(iso + 'T12:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return isoDay(d);
+}
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return isoDay(d); };
+function weekNumber(iso) {
+  const d = new Date(iso + 'T12:00');
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); // donderdag van die week
+  const jan4 = new Date(d.getFullYear(), 0, 4, 12);
+  return 1 + Math.round(((d - jan4) / 864e5 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+}
+const weekStats = (monday) => {
+  const sunday = addDays(monday, 6);
+  return computeStats({ ...data, days: data.days.filter((d) => d.date >= monday && d.date <= sunday) });
+};
+
+let weeks, weekIndex;
+function renderWeek() {
+  const el = $('#week');
+  const today = isoDay(new Date());
+  const mondays = [...new Set(data.days.map((d) => mondayOf(d.date)))].sort();
+  if (!mondays.includes(mondayOf(today))) mondays.push(mondayOf(today));
+  weeks ??= mondays;
+  weekIndex ??= weeks.length - 1;
+  const monday = weeks[weekIndex];
+  const sunday = addDays(monday, 6);
+  const ws = weekStats(monday);
+  const rows = ws.table.filter((r) => r.played);
+  const done = today > sunday;
+  const played = ws.days.length;
+  const range = `${shortDate(monday)} – ${shortDate(sunday)}`;
+
+  // Weekwinnaars van afgelopen weken: meeste dagwinsten, bij gelijkstand de hoogste gemiddelde score.
+  const champs = new Map();
+  for (const m of weeks.filter((m) => addDays(m, 6) < today)) {
+    const t = weekStats(m).table.filter((r) => r.played);
+    if (!t.length) continue;
+    const top = t[0];
+    for (const r of t.filter((x) => x.wins === top.wins && x.avg === top.avg)) champs.set(r.player, (champs.get(r.player) ?? 0) + 1);
+  }
+  const champLine = [...champs.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${esc(p)} ${n}×`).join(' · ');
+
+  const maxWins = Math.max(1, ...rows.map((r) => r.wins));
+  el.innerHTML = `
+    <div class="day-head">
+      <h3>Week ${weekNumber(monday)} <span class="muted small" style="font-weight:400">· ${range} · ${played}/7 ${played === 1 ? 'dag' : 'dagen'} gespeeld${done ? '' : ' · bezig'}</span></h3>
+      <div class="day-nav">
+        <button id="week-prev" ${weekIndex === 0 ? 'disabled' : ''} aria-label="Vorige week">‹</button>
+        <button id="week-next" ${weekIndex === weeks.length - 1 ? 'disabled' : ''} aria-label="Volgende week">›</button>
+      </div>
+    </div>
+    ${rows.length ? `<div class="table-wrap"><table class="standings">
+      <thead><tr><th>#</th><th>Speler</th><th>Dagwinsten</th><th>Gespeeld</th><th>Gem. score<br><span>mét multipliers</span></th><th>Gem. accuraatheid<br><span>zonder multipliers</span></th><th>Beste score</th><th>Totaal<br><span>som van de week</span></th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr${i === 0 && done ? ' class="week-champ"' : ''}>
+        <td class="muted">${i === 0 && done ? '🏆' : i + 1}</td>
+        <td class="player"><span class="pname"><i class="dot" style="background:${colorOf(r.player)}"></i>${esc(r.player)}</span></td>
+        <td><span class="winbar">${r.wins ? `<i style="width:${(r.wins / maxWins) * 60}px"></i>` : ''}<b>${r.wins}</b></span></td>
+        <td>${r.played}/7</td>
+        <td>${fmt(r.avg, 1)}</td>
+        <td>${fmt(r.rawAvg, 1)}</td>
+        <td>${r.best ? r.best.total : '–'}</td>
+        <td>${fmt(r.totals.reduce((s, x) => s + x, 0))}</td>
+      </tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">Deze week is nog niet gespeeld.</div>'}
+    ${champLine ? `<div class="small muted" style="margin-top:10px">🏆 Weekwinnaars tot nu toe: ${champLine}</div>` : ''}`;
+  $('#week-prev').onclick = () => { weekIndex--; renderWeek(); };
+  $('#week-next').onclick = () => { weekIndex++; renderWeek(); };
 }
 
 // Lijngrafiek met crosshair + tooltip.
@@ -321,7 +393,7 @@ async function main() {
   stats = computeStats(data);
   colorOf = (p) => `var(--s${(data.players.indexOf(p) % 12) + 1})`;
   dayIndex = stats.days.length - 1;
-  renderHeader(); renderShame(); renderKpis(); renderDay(); renderLennert(); renderStandings(); renderTrend(); renderLocations(); renderArchive();
+  renderHeader(); renderShame(); renderKpis(); renderDay(); renderLennert(); renderStandings(); renderWeek(); renderTrend(); renderLocations(); renderArchive();
   bindTabs('trend-tabs', (m) => { trendMode = m; renderTrend(); });
   let w = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; renderTrend(); } });

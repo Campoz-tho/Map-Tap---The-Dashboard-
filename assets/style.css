@@ -252,3 +252,4 @@ td.player { font-weight: 600; }
 .shame-sub { margin-top: 6px; color: var(--text-2); font-size: 14px; }
 @media (max-width: 560px) { .shame-score { font-size: 44px; } .shame-name { font-size: 28px; } }
 .lennert-question { font-size: 20px; margin-top: 10px; }
+.standings tr.week-champ td { background: color-mix(in srgb, var(--gold) 14%, transparent); }
