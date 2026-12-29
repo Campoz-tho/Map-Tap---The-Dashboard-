@@ -17,3 +17,7 @@ Alle data staat in `data/scores.json`.
 
 Er zijn 5 rondes van max. 100 punten, met multipliers ×1, ×1, ×2, ×3 en ×3 (max. 1000 punten).
 Bij een gelijke stand delen de spelers de dagwinst.
+
+## Locaties automatisch
+
+Elke nacht haalt GitHub (`.github/workflows/locaties.yml`) de locaties van de voorbije dagen op via maptap.gg/history en zet ze in `data/locaties.json`. Wat via mail of beheer is ingevoerd, heeft voorrang. Zelf uitvoeren: `node tools/locaties.mjs`.

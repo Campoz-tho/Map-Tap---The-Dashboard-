@@ -1,6 +1,6 @@
 // Laadt data/scores.json en voegt de scores uit het Google Formulier (gepubliceerde sheet) toe.
-import { SHEET_CSV_URL } from './config.js?v=my8o0rjo';
-import { parseShare, normalizeName, isGauntlet, parseGauntlet } from './parser.js?v=my8o0rjo';
+import { SHEET_CSV_URL } from './config.js?v=my8oe6wt';
+import { parseShare, normalizeName, isGauntlet, parseGauntlet } from './parser.js?v=my8oe6wt';
 
 // CSV met aanhalingstekens en meerdere regels binnen één veld.
 export function parseCsv(text) {
@@ -86,6 +86,16 @@ export function mergeSheet(data, csvText, refDate = new Date()) {
 export async function loadData() {
   const data = await (await fetch(`data/scores.json?t=${Date.now()}`)).json();
   data.locations ??= {};
+  // Automatisch opgehaalde locaties (tools/locaties.mjs) vullen enkel de gaten; mail en beheer hebben voorrang.
+  try {
+    const res = await fetch(`data/locaties.json?t=${Date.now()}`);
+    const auto = res.ok ? await res.json() : {};
+    for (const [date, locs] of Object.entries(auto)) {
+      if ((data.locations[date] ?? []).filter(Boolean).length < 5) data.locations[date] = locs;
+    }
+  } catch (e) {
+    console.warn('Automatische locaties niet geladen', e);
+  }
   data.gauntlet ??= [];
   let sheet = null;
   if (SHEET_CSV_URL) {

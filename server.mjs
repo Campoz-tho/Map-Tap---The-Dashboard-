@@ -33,6 +33,10 @@ async function publish(message) {
     log.push(`$ git ${args.join(' ')}\n${r.out}`);
     if (!r.ok && !/nothing to commit/.test(r.out)) return { ok: false, log: log.join('\n\n') };
   }
+  // GitHub vult zelf locaties aan (data/locaties.json); haal die eerst binnen, anders weigert de push.
+  const p = await git('pull', '--rebase', '--autostash');
+  log.push(`$ git pull --rebase\n${p.out}`);
+  if (!p.ok) { await git('rebase', '--abort'); return { ok: false, log: log.join('\n\n') }; }
   const r = await git('push');
   log.push(`$ git push\n${r.out}`);
   return { ok: r.ok, log: log.join('\n\n') };

@@ -1,4 +1,4 @@
-import { loadData } from './load.js?v=my8o0rjo';
+import { loadData } from './load.js?v=my8oe6wt';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
