@@ -1,7 +1,7 @@
-import { computeStats, MIN_CONTINENT_LOCS } from './stats.js?v=mxd0ke1x';
-import { loadData } from './load.js?v=mxd0ke1x';
-import { CONTINENTS } from './geo.js?v=mxd0ke1x';
-import { MAP } from './continents.js?v=mxd0ke1x';
+import { computeStats, MIN_CONTINENT_LOCS } from './stats.js?v=my8o0rjo';
+import { loadData } from './load.js?v=my8o0rjo';
+import { CONTINENTS } from './geo.js?v=my8o0rjo';
+import { MAP } from './continents.js?v=my8o0rjo';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

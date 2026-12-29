@@ -1,6 +1,6 @@
 // Laadt data/scores.json en voegt de scores uit het Google Formulier (gepubliceerde sheet) toe.
-import { SHEET_CSV_URL } from './config.js?v=mxd0ke1x';
-import { parseShare, normalizeName, isGauntlet, parseGauntlet } from './parser.js?v=mxd0ke1x';
+import { SHEET_CSV_URL } from './config.js?v=my8o0rjo';
+import { parseShare, normalizeName, isGauntlet, parseGauntlet } from './parser.js?v=my8o0rjo';
 
 // CSV met aanhalingstekens en meerdere regels binnen één veld.
 export function parseCsv(text) {
